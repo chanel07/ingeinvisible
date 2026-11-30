@@ -28,12 +28,24 @@ const cargar = async (archivo: string): Promise<string> => {
   return res.text();
 };
 
+// Volumen de la voz en cada cuadro (lo crea scripts/volumen-voz.mjs). Si no existe, lista vacia.
+const cargarVolumen = async (): Promise<number[]> => {
+  try {
+    const res = await globalThis.fetch(staticFile('volumen.json'));
+    if (!res.ok) return [];
+    const datos = await res.json();
+    return Array.isArray(datos) ? datos.map((v) => Number(v) || 0) : [];
+  } catch {
+    return [];
+  }
+};
+
 const calcular: CalculateMetadataFunction<VideoProps> = async ({props}) => {
-  const [srt, planTexto] = await Promise.all([cargar('voz.srt'), cargar('plan.json')]);
+  const [srt, planTexto, volumen] = await Promise.all([cargar('voz.srt'), cargar('plan.json'), cargarVolumen()]);
   const captions = leerSrt(srt);
   const plan = JSON.parse(planTexto);
   const ultimo = captions.length ? captions[captions.length - 1].end : 5;
-  return {durationInFrames: Math.ceil((ultimo + 1) * FPS), props: {...props, captions, plan}};
+  return {durationInFrames: Math.ceil((ultimo + 1) * FPS), props: {...props, captions, plan, volumen}};
 };
 
 export const RemotionRoot = () => (
