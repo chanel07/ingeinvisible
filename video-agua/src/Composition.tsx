@@ -8,7 +8,7 @@ export type Etiqueta = {texto: string; cuando?: string};
 export type ItemLista = string | {texto: string; cuando?: string; nota?: string; op?: string};
 export type Plantilla = {tipo: string; mito?: string; verdad?: string; titulo?: string; items?: ItemLista[]; si?: ItemLista[]; no?: ItemLista[]; tituloSi?: string; tituloNo?: string; letra?: string; agente?: string; nunca?: string; resultado?: string; cuandoResultado?: string; numero?: string | number; pregunta?: string; opciones?: string[]; correcta?: string; cuandoCuenta?: string; cuandoRevela?: string};
 export type Toma = {desde: string; clip: string; buscar: string; seccion?: string; etiquetas?: unknown; plantilla?: Plantilla; banner?: string};
-export type VideoProps = {captions: Caption[]; plan: Toma[]};
+export type VideoProps = {captions: Caption[]; plan: Toma[]; volumen?: number[]};
 
 // Marca del canal. Se cambia con la variable REMOTION_MARCA en el workflow.
 // El formato es "PARTE1|PARTE2": la primera va en blanco, la segunda en color.
@@ -68,6 +68,16 @@ const PERSONAJE = TIPO_PERSONAJE !== 'no';
 const DIBUJOS = TIPO_PERSONAJE === 'perro' ? PERRITO : INVI;
 const CIERRE_INVI = (process.env.REMOTION_CIERRE_INVI ?? (TIPO_PERSONAJE === 'perro' ? '¡Sigue la página para más!' : '¡Sígueme para el de mañana!')).trim();
 type PoseInvi = 'saludo' | 'senala' | 'sorpresa' | 'pulgar';
+
+// Perrito que habla: aparece durante todo el video moviendo la boca al ritmo de la voz.
+// Lo activa el workflow con REMOTION_HABLA=si. Necesita public/volumen.json (scripts/volumen-voz.mjs)
+// y las tres imagenes de la boca en public/ (perro3d-boca-cerrada, -medio y -abierta).
+const HABLA = (process.env.REMOTION_HABLA ?? 'no').toLowerCase() === 'si';
+const BOCAS = {
+  cerrada: staticFile('perro3d-boca-cerrada.png'),
+  medio: staticFile('perro3d-boca-medio.png'),
+  abierta: staticFile('perro3d-boca-abierta.png'),
+};
 
 const AMARILLO = '#f5c400';
 const ROJO = '#ff0000';
@@ -214,6 +224,40 @@ const Invi = ({pose, size, desde = 0, hasta, lado = 'izquierda', style}: {pose: 
 // van por encima de esa zona. En los videos horizontales no hace falta.
 const SUB_VERTICAL = '36%';
 const PERSONAJE_VERTICAL = '47%';
+
+// El perrito que habla. La boca se elige segun el volumen de la voz en cada cuadro:
+// silencio = cerrada, voz suave = medio abierta, voz fuerte = abierta.
+const PersonajeHabla = ({volumen, desde}: {volumen: number[]; desde: number}) => {
+  const frame = useCurrentFrame();
+  const {fps, width, height} = useVideoConfig();
+  const vertical = height > width;
+  const f = frame + desde;
+  // Se mira un poquito el cuadro anterior para que la boca no tiemble
+  const v = Math.max(volumen[f] ?? 0, (volumen[f - 1] ?? 0) * 0.7);
+  const boca: keyof typeof BOCAS = v < 0.25 ? 'cerrada' : v < 0.65 ? 'medio' : 'abierta';
+  const entra = spring({frame, fps, config: {damping: 11, stiffness: 160}});
+  const flota = Math.sin(frame / 12) * 5;
+  const alto = vertical ? 560 : 430;
+  const ancho = Math.round(alto * (460 / 705));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: vertical ? 6 : 30,
+        bottom: vertical ? '46%' : '5%',
+        width: ancho,
+        height: alto,
+        transform: `translateY(${flota + (1 - Math.min(1, entra)) * 260}px) scale(${Math.max(0, Math.min(1, entra)) * (1 + v * 0.02)})`,
+        transformOrigin: 'bottom center',
+        filter: 'drop-shadow(0 12px 24px rgba(0,0,0,0.5))',
+      }}
+    >
+      {(Object.keys(BOCAS) as (keyof typeof BOCAS)[]).map((k) => (
+        <Img key={k} src={BOCAS[k]} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: k === boca ? 1 : 0}} />
+      ))}
+    </div>
+  );
+};
 
 // Inicio del video: Invi saluda desde la izquierda y se va
 const InviIntro = () => {
@@ -1298,7 +1342,7 @@ const CierreCanal = () => {
   );
 };
 
-export const MyComposition = ({captions, plan}: VideoProps) => {
+export const MyComposition = ({captions, plan, volumen = []}: VideoProps) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames, width, height} = useVideoConfig();
   const t = frame / fps;
@@ -1410,6 +1454,10 @@ export const MyComposition = ({captions, plan}: VideoProps) => {
 
   const inicioCierre = durationInFrames - Math.round(2.5 * fps);
 
+  // Perrito que habla: desde que se va el titulo (o desde el inicio) hasta el cierre
+  const habla = HABLA && PERSONAJE && volumen.length > 0;
+  const inicioHabla = TITULO && !BANNER ? Math.round(SEGUNDOS_TITULO * fps) : 0;
+
   // Golpe de zoom con un pequeño temblor cuando suena una palabra clave
   let golpe = 0;
   let temblor = 0;
@@ -1494,8 +1542,9 @@ export const MyComposition = ({captions, plan}: VideoProps) => {
         </Sequence>
       )}
 
-      {/* Con titulo grande al inicio el personaje no sale, para que no tape el titulo */}
-      {PERSONAJE && !TITULO && (
+      {/* Con titulo grande al inicio el personaje no sale, para que no tape el titulo.
+          Si el perrito habla, tampoco: ya esta en pantalla todo el video */}
+      {PERSONAJE && !TITULO && !habla && (
         <Sequence from={0} durationInFrames={Math.round(2.3 * fps)}>
           <InviIntro />
         </Sequence>
@@ -1521,6 +1570,12 @@ export const MyComposition = ({captions, plan}: VideoProps) => {
         <div style={{position: 'absolute', top: 44, left: 60, color: '#fff', fontSize: 30, fontWeight: 900, letterSpacing: 3, textShadow: '0 2px 12px rgba(0,0,0,0.8)'}}>
           {MARCA_1} <span style={{color: AMARILLO}}>{MARCA_2}</span>
         </div>
+      )}
+
+      {habla && inicioCierre > inicioHabla && (
+        <Sequence from={inicioHabla} durationInFrames={inicioCierre - inicioHabla}>
+          <PersonajeHabla volumen={volumen} desde={inicioHabla} />
+        </Sequence>
       )}
 
       {actual && KARAOKE && <SubtituloKaraoke cap={actual} t={t} permitidos={iconosPermitidos(captions)} />}
