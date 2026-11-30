@@ -7,7 +7,7 @@
 [x] Cómo llega la electricidad desde la planta hasta tu enchufe
 [x] Cómo funciona el alcantarillado de una ciudad
 [x] Por qué los edificios no se hunden en el suelo
-Cómo se construye un túnel bajo una montaña
+[x] Cómo se construye un túnel bajo una montaña
 Cómo funciona una presa hidroeléctrica
 Qué pasa dentro de tu celular cuando haces una llamada
 Cómo funciona el aire acondicionado
