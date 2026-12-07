@@ -8,7 +8,7 @@
 [x] Cómo funciona el alcantarillado de una ciudad
 [x] Por qué los edificios no se hunden en el suelo
 [x] Cómo se construye un túnel bajo una montaña
-Cómo funciona una presa hidroeléctrica
+[x] Cómo funciona una presa hidroeléctrica
 Qué pasa dentro de tu celular cuando haces una llamada
 Cómo funciona el aire acondicionado
 Por qué los barcos de acero no se hunden
