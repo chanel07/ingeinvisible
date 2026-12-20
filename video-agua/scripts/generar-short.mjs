@@ -197,13 +197,14 @@ PRIORIDAD DE LAS FUENTES:
 - No repitas explicaciones populares de internet como si fueran ciertas. Si no estás seguro de un dato, omítelo: es mejor un dato menos que un dato falso.
 
 REGLAS DEL GUION:
-- Entre 42 y 52 palabras (unos 18 a 22 segundos). Es solo el texto que el narrador dice en voz alta. Cada palabra debe ganarse su lugar: la gente se va si el video se alarga.
+- Entre 62 y 75 palabras (unos 28 a 35 segundos). Es solo el texto que el narrador dice en voz alta. Cada palabra debe ganarse su lugar: nada de relleno, todo el espacio es para explicar.
+- PROFUNDIDAD: el espectador tiene que aprender algo que no sabía. Explica el PORQUÉ de verdad (qué pasa por dentro, qué lo causa) y usa al menos DOS datos concretos de los "Datos verificados" del productor (cifras, nombres técnicos o hechos), dichos con claridad. Si el productor da varios datos, elige los más sorprendentes. Una explicación vaga como "puede dañar el motor" no sirve: di QUÉ se daña y POR QUÉ.
 - TONO: es una conversación con un amigo, no una clase ni una enciclopedia. Háblale de tú, con palabras de todos los días. Se vale una pregunta corta al espectador.
 - Estructura obligatoria, en este orden:
   1. Gancho de máximo 12 palabras, hablándole al espectador de tú.${GANCHO ? ` Debe ser exactamente: ${GANCHO}` : ''}
-  2. Escena cotidiana: UNA sola frase muy corta, de máximo 10 palabras, que ponga al espectador en una situación que seguramente ha vivido.${APERTURA_PEDIDA ? ' Usa la forma de empezar que pidió el productor.' : ` Debe empezar con: ${APERTURA}`}
+  2. Escena cotidiana: UNA sola frase muy corta, de máximo 8 palabras, que ponga al espectador en una situación que seguramente ha vivido.${APERTURA_PEDIDA ? ' Usa la forma de empezar que pidió el productor.' : ` Debe empezar con: ${APERTURA}`}
   3. El mecanismo paso a paso: causa y efecto, contado con una comparación de la vida diaria.
-  4. Al menos UN dato concreto que venga en el tema o en las notas: un nombre técnico o un hecho. Si no viene ningún número en el tema o en las notas, NO inventes números.
+  4. Al menos DOS datos concretos que vengan en el tema o en las notas: cifras, nombres técnicos o hechos. Si no viene ningún número en el tema o en las notas, NO inventes números.
   5. La consecuencia práctica para el espectador: qué hacer o qué evitar.
   6. Remate: UNA frase completa, de 6 a 14 palabras, que le RESPONDA al gancho con la idea principal del video, como una regla fácil de recordar. Debe sonar a final: firme, sin dudas y sin dar dos opciones con "o" que se contradigan. No agregues datos nuevos ni consejos nuevos en el remate.
      Ejemplo malo (gancho sobre el pan en la nevera): "Mejor guárdalo en el congelador o déjalo afuera."
@@ -219,12 +220,12 @@ REGLAS DEL GUION:
 - No exageres el peligro. Si algo es raro, dilo como raro.
 
 REGLAS DEL PLAN DE TOMAS:
-- Entre 5 y 6 tomas, en el orden del guion, una por cada frase del guion. Cada toma dura de 3 a 4 segundos: cambia de clip justo cuando cambia la frase, y usa una búsqueda distinta en cada toma.
+- Entre 7 y 9 tomas, en el orden del guion, una por cada frase del guion. Cada toma dura de 3 a 4 segundos: cambia de clip justo cuando cambia la frase, y usa una búsqueda distinta en cada toma.
 - "desde": frase EXACTA de 3 a 6 palabras copiada del guion donde empieza esa toma. La primera toma lleva "desde": "".
 - "clip": nombre único en español con guiones, terminado en .mp4 (por ejemplo cable-caliente.mp4).
 - "buscar": búsqueda en INGLÉS para video de stock que muestre EXACTAMENTE la acción que dice la voz en esa toma, con quién la hace y sobre qué objeto: verbo + objeto + detalle. Si la voz dice "abres la puerta del microondas", buscar "person opening microwave door"; si dice "conectas el cargador", buscar "hand plugging charger into outlet". Nunca solo el objeto quieto ni algo abstracto como "danger". Si el productor dio búsquedas, úsalas; si una empieza con DIBUJAR: o PROPIA:, cópiala EXACTA, con ese prefijo, en la toma que le corresponde. NUNCA uses subscribe, thank you, intro, outro, youtube ni texto.
 ${REGLA_IMAGENES}
-- "etiquetas": lista con 0 o 1 etiqueta por toma: {"texto": "máximo 3 palabras", "cuando": "frase exacta del guion"}.
+- "etiquetas": lista con 0 o 1 etiqueta por toma: {"texto": "máximo 3 palabras", "cuando": "frase exacta del guion"}. El texto de la etiqueta es un dato o una palabra clave de lo que dice la voz (por ejemplo "BOQUILLA MÁS ANCHA" o "NO GIRES LA LLAVE"). PROHIBIDO poner en etiquetas las palabras de la estructura: gancho, escena, mecanismo, dato, consecuencia, remate, cierre, pregunta, introducción, paso, toma.
 - "plantilla": SOLO si el productor lo pide en el tema. Copia el campo "plantilla" EXACTAMENTE como lo escribió el productor, en la toma que él indicó, y esa toma va sin etiquetas. Si el productor no pide plantilla, no pongas este campo.
 
 Responde SOLO con este JSON:
@@ -306,7 +307,7 @@ const MODELOS_GUION = ['gemini-3.6-flash', 'gemini-2.5-flash'];
 if (GROQ) MODELOS_GUION.push('groq:openai/gpt-oss-120b', 'groq:qwen/qwen3.6-27b', 'groq:openai/gpt-oss-20b');
 
 // Limite de palabras: si el guion se pasa, se le pide a Gemini que lo acorte
-const MAX_PALABRAS = RETO ? 48 : MIENTRAS ? 38 : 56;
+const MAX_PALABRAS = RETO ? 48 : MIENTRAS ? 38 : 80;
 const contarPalabras = (g) => g.replace(/[#*_\[\]]/g, ' ').split(/\s+/).filter(Boolean).length;
 
 async function generarGuion(notas) {
@@ -364,7 +365,7 @@ async function generarGuion(notas) {
           console.log(`  el guion tiene ${n} palabras, es demasiado largo; pido uno más corto...`);
           correccion = `
 
-CORRECCIÓN OBLIGATORIA: tu guion anterior tenía ${n} palabras y el máximo es ${MAX_PALABRAS - 5}. Reescríbelo más corto: conserva el gancho exacto, el mecanismo principal y un solo dato concreto; quita ejemplos de más, listas y repeticiones. Una sola idea.`;
+CORRECCIÓN OBLIGATORIA: tu guion anterior tenía ${n} palabras y el máximo es ${MAX_PALABRAS - 5}. Reescríbelo más corto: conserva el gancho exacto, el mecanismo principal y los dos datos más importantes; quita ejemplos de más, listas y repeticiones. Una sola idea.`;
           continue;
         }
         console.log(`  guion escrito con ${modelo} (${n} palabras)`);
@@ -385,11 +386,15 @@ CORRECCIÓN OBLIGATORIA: tu guion anterior tenía ${n} palabras y el máximo es 
 // ---------- Limpieza y validacion ----------
 const PAL = /^\s*[(\[]?\s*\d*[.)]?\s*(clip|toma|escena|visual|imagen|b-roll|secci[oó]n|section|parte|cap[ií]tulo|t[ií]tulo|nota)\s*\d*\s*:.*$/gim;
 const MARCA_EN_LINEA = /[(\[]\s*(clip|toma|escena|visual|imagen|secci[oó]n|nota)\s*\d*\s*:[^)\]]*[)\]]/gi;
+// Palabras de la estructura del guion que la IA a veces pone como texto en pantalla
+const ESTRUCTURA_ETIQUETA = /\b(gancho|escena( cotidiana)?|mecanismo|consecuencia|remate|cierre|introducci[oó]n|desarrollo|estructura|hook|paso \d+|el dato|dato concreto|pregunta final)\b/i;
 const PROHIBIDAS_BUSQUEDA = /subscri|thank|watching|intro|outro|end ?screen|youtube|like button|channel/i;
 
 function limpiarGuion(g) {
   return g
     .replace(PAL, '')
+    // "Gancho:", "Escena:", "Remate:"... al inicio de una frase son instrucciones, no narración
+    .replace(/(^|[.!?]\s+|\n)\s*(gancho|escena( cotidiana)?|mecanismo|dato( concreto)?|consecuencia|remate|cierre|pregunta( final)?|introducci[oó]n|desarrollo)\s*\d*\s*:\s*/gi, '$1')
     .replace(MARCA_EN_LINEA, '')
     .replace(/[#*_\[\]]/g, '')
     .replace(/\s*\n\s*/g, ' ')
@@ -436,6 +441,11 @@ function normalizarPlan(plan) {
       etiquetas = etiquetas
         .map((e) => (typeof e === 'string' ? {texto: e} : e))
         .filter((e) => e && typeof e.texto === 'string' && e.texto.trim())
+        .filter((e) => {
+          if (!ESTRUCTURA_ETIQUETA.test(e.texto)) return true;
+          console.log(`  toma ${i + 1}: quito la etiqueta "${e.texto}" (es una palabra de la estructura, no un dato)`);
+          return false;
+        })
         .slice(0, 1)
         .map((e) => ({texto: e.texto.trim(), ...(e.cuando ? {cuando: String(e.cuando)} : {})}));
 
@@ -538,8 +548,8 @@ const palabras = guion.split(/\s+/).filter(Boolean).length;
 const frases = guion.match(/[^.?!]+[.?!]+/g) ?? [guion];
 console.log(`PRIMERA: ${frases[0].trim()}`);
 console.log(`ULTIMA: ${frases[frases.length - 1].trim()}`);
-const LARGO = RETO ? 95 : MIENTRAS ? 65 : 60;
-console.log(`PALABRAS: ${palabras}${palabras > LARGO ? ' (AVISO: largo)' : ''}${palabras < (MIENTRAS ? 30 : 36) ? ' (AVISO: corto)' : ''}`);
+const LARGO = RETO ? 95 : MIENTRAS ? 65 : 85;
+console.log(`PALABRAS: ${palabras}${palabras > LARGO ? ' (AVISO: largo)' : ''}${palabras < (MIENTRAS ? 30 : RETO ? 36 : 55) ? ' (AVISO: corto)' : ''}`);
 const ultima = frases[frases.length - 1].trim();
 if (!RETO && !MIENTRAS && !/\?$/.test(ultima) && ultima.split(/\s+/).length < 6) console.log('AVISO: la última frase es muy corta, revisa que el cierre no haya quedado a medias');
 if (!RETO && !MIENTRAS && /pregúntale al espectador|preguntale al espectador/i.test(TEMA) && !/\?$/.test(ultima)) console.log('AVISO: el tema pedía terminar con una pregunta al espectador y el guion no termina en pregunta');
