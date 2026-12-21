@@ -10,7 +10,7 @@
 [x] Cómo se construye un túnel bajo una montaña
 [x] Cómo funciona una presa hidroeléctrica
 [x] Qué pasa dentro de tu celular cuando haces una llamada
-Cómo funciona el aire acondicionado
+[x] Cómo funciona el aire acondicionado
 Por qué los barcos de acero no se hunden
 Cómo se hace el asfalto de las carreteras
 Cómo funciona un motor de combustión
